@@ -1,0 +1,101 @@
+<%- include("../partials/header", { title: "Tickets" }) %>
+<%
+  const isStaff = user.role === "TECHNICIEN" || user.role === "ADMIN";
+
+  const hasFilter = filters.q !== undefined || filters.status !== undefined || filters.assigned !== undefined;
+  const liveUpdates = page === 1 && !hasFilter;
+%>
+
+<div class="page-head">
+  <% if (isStaff) { %>
+    <h1>Tous les tickets</h1>
+  <% } else { %>
+    <h1>Mes tickets</h1>
+  <% } %>
+  <a class="button" href="/tickets/new">+ Ouvrir un ticket</a>
+</div>
+
+<form method="get" action="/tickets" class="filters">
+  <input type="search" name="q" value="<%= filters.q %>" maxlength="100"
+         placeholder="Rechercher dans le titre ou la description">
+
+  <select name="status" aria-label="Statut">
+    <option value="">Tous les statuts</option>
+    <% STATUSES.forEach((status) => { %>
+      <% if (filters.status === status) { %>
+        <option value="<%= status %>" selected><%= STATUS_LABELS[status] %></option>
+      <% } else { %>
+        <option value="<%= status %>"><%= STATUS_LABELS[status] %></option>
+      <% } %>
+    <% }) %>
+  </select>
+
+  <% if (isStaff) { %>
+    <select name="assigned" aria-label="Assignation">
+      <option value="">Tous</option>
+      <% if (filters.assigned === "none") { %>
+        <option value="none" selected>Non assignés</option>
+      <% } else { %>
+        <option value="none">Non assignés</option>
+      <% } %>
+      <% if (filters.assigned === "me") { %>
+        <option value="me" selected>Mes tickets assignés</option>
+      <% } else { %>
+        <option value="me">Mes tickets assignés</option>
+      <% } %>
+    </select>
+  <% } %>
+
+  <button>Filtrer</button>
+  <% if (hasFilter) { %>
+    <a href="/tickets">Réinitialiser</a>
+  <% } %>
+</form>
+
+<p class="muted">
+  <span data-total><%= total %></span> ticket(s)
+  <% if (isStaff) { %>
+    · triés : non assignés d'abord, puis priorité, puis les plus anciens
+  <% } %>
+</p>
+
+<div class="table-wrap">
+<table class="tickets" id="tickets" data-live="<%= liveUpdates %>">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Titre</th>
+      <th>Priorité</th>
+      <th>Statut</th>
+      <% if (isStaff) { %><th>Auteur</th><% } %>
+      <th>Technicien</th>
+      <th title="Commentaires">💬</th>
+      <th>Créé le</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% tickets.forEach((ticket) => { %>
+      <tr data-ticket-id="<%= ticket.id %>" data-priority="<%= ticket.priority %>" data-assigned="<%= ticket.assigneeId !== null %>">
+        <td class="muted">#<%= ticket.id %></td>
+        <td><a href="/tickets/<%= ticket.id %>"><%= ticket.title %></a></td>
+        <td><%- include("../partials/priority", { priority: ticket.priority }) %></td>
+        <td data-cell="status"><%- include("../partials/status", { status: ticket.status }) %></td>
+        <% if (isStaff) { %><td><%= ticket.author.name %></td><% } %>
+        <td data-cell="assignee">
+          <% if (ticket.assignee) { %><%= ticket.assignee.name %><% } else { %>—<% } %>
+        </td>
+        <td data-cell="comments"><%= ticket.commentCount %></td>
+        <td class="muted"><%= formatDate(ticket.createdAt) %></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+
+<% if (tickets.length === 0) { %>
+  <p class="empty" id="no-tickets">Aucun ticket pour l'instant.</p>
+<% } %>
+
+<%- include("../partials/pagination", { base: "/tickets", filters: filters, page: page, pages: pages }) %>
+
+<%- include("../partials/footer", { scripts: ["/js/tickets-list.js"] }) %>

@@ -1,0 +1,118 @@
+<%- include("../partials/header", { title: "Ticket #" + ticket.id }) %>
+
+<p><a href="/tickets">← Retour aux tickets</a></p>
+
+<div class="ticket-layout" id="ticket" data-ticket-id="<%= ticket.id %>" data-author-id="<%= ticket.authorId %>">
+  <article class="card">
+    <div class="ticket-head">
+      <h1>#<%= ticket.id %> · <%= ticket.title %></h1>
+      <div class="badges">
+        <%- include("../partials/priority", { priority: ticket.priority }) %>
+        <%- include("../partials/status", { status: ticket.status }) %>
+      </div>
+    </div>
+    <p class="muted">Ouvert par <strong><%= ticket.author.name %></strong> le <%= formatDate(ticket.createdAt) %></p>
+    <div class="description"><%= ticket.description %></div>
+
+    <h2 id="comments">Commentaires (<span data-comment-count><%= ticket.commentCount %></span>)</h2>
+    <ol class="comments" id="comment-list">
+      <% ticket.comments.forEach((comment) => { %>
+        <% let commentClass = "comment from-staff"; %>
+        <% if (comment.author.id === ticket.authorId) { commentClass = "comment from-author"; } %>
+        <li class="<%= commentClass %>" data-comment-id="<%= comment.id %>">
+          <div class="comment-meta">
+            <strong><%= comment.author.name %></strong>
+            <small class="role role-<%= comment.author.role %>"><%= ROLE_LABELS[comment.author.role] %></small>
+            <time><%= formatDate(comment.createdAt) %></time>
+          </div>
+          <p><%= comment.content %></p>
+        </li>
+      <% }) %>
+    </ol>
+    <% if (ticket.comments.length === 0) { %>
+      <p class="empty" id="no-comments">Pas encore de commentaire.</p>
+    <% } else { %>
+      <p class="empty" id="no-comments" hidden>Pas encore de commentaire.</p>
+    <% } %>
+
+    <% if (can.canComment) { %>
+      <form method="post" action="/tickets/<%= ticket.id %>/comments" class="stack" id="comment-form">
+        <label for="content">Répondre</label>
+        <textarea id="content" name="content" rows="3" required maxlength="2000"></textarea>
+        <p class="field-error" id="comment-error" hidden></p>
+        <button>Envoyer</button>
+      </form>
+    <% } %>
+
+    <% if (ticket.status === "FERME") { %>
+      <p class="muted" id="closed-note">Ce ticket est fermé : il ne peut plus être commenté.</p>
+    <% } else { %>
+      <p class="muted" id="closed-note" hidden>Ce ticket est fermé : il ne peut plus être commenté.</p>
+    <% } %>
+  </article>
+
+  <aside class="card side">
+    <h2>Suivi</h2>
+    <dl>
+      <dt>Statut</dt>
+      <dd data-field="status"><%- include("../partials/status", { status: ticket.status }) %></dd>
+      <dt>Technicien</dt>
+      <dd data-field="assignee">
+        <% if (ticket.assignee) { %><%= ticket.assignee.name %><% } else { %>Non assigné<% } %>
+      </dd>
+      <dt>Mis à jour</dt>
+      <dd data-field="updatedAt"><%= formatDate(ticket.updatedAt) %></dd>
+    </dl>
+
+    <% if (can.canTake) { %>
+      <form method="post" action="/tickets/<%= ticket.id %>/take">
+        <% if (ticket.assigneeId !== null && ticket.assigneeId !== user.id) { %>
+          <button class="wide">Réassigner à moi (admin)</button>
+        <% } else { %>
+          <button class="wide">Prendre en charge</button>
+        <% } %>
+      </form>
+    <% } %>
+
+    <% if (can.statuses.length > 0) { %>
+      <form method="post" action="/tickets/<%= ticket.id %>/status" class="stack">
+        <label>Changer le statut
+          <select name="status" required>
+            <option value="" disabled selected>Choisir…</option>
+            <% can.statuses.forEach((status) => { %>
+              <% if (status === "OUVERT" && ticket.status === "RESOLU") { %>
+                <option value="<%= status %>">Rouvrir le ticket</option>
+              <% } else { %>
+                <option value="<%= status %>"><%= STATUS_LABELS[status] %></option>
+              <% } %>
+            <% }) %>
+          </select>
+        </label>
+        <button class="secondary">Valider</button>
+      </form>
+    <% } %>
+
+    <p class="live-note" id="live-note" hidden>Ce ticket a été modifié. <a href="">Actualiser</a> pour voir les actions possibles.</p>
+
+    <h3>Historique</h3>
+    <ol class="history">
+      <% ticket.events.forEach((event) => { %>
+        <li>
+          <time><%= formatDate(event.createdAt) %></time>
+          <span>
+            <% if (event.actor) { %><%= event.actor.name %><% } else { %>Compte supprimé<% } %>
+            <% if (event.type === "CREE") { %>
+              a ouvert le ticket
+            <% } else if (event.type === "ASSIGNE") { %>
+              a pris le ticket en charge
+            <% } else { %>
+              : <%= STATUS_LABELS[event.fromStatus] %> → <%= STATUS_LABELS[event.toStatus] %>
+            <% } %>
+          </span>
+        </li>
+      <% }) %>
+    </ol>
+  </aside>
+</div>
+
+<%- include("../partials/footer", { scripts: ["/js/ticket-page.js"] }) %>

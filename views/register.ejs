@@ -1,0 +1,24 @@
+<%- include("partials/header", { title: "Inscription" }) %>
+<section class="card narrow">
+  <h1>Créer un compte</h1>
+  <form method="post" action="/register" class="stack">
+    <label>Nom
+      <input name="name" value="<%= values.name %>" required minlength="2" maxlength="50" autocomplete="name">
+    </label>
+    <% if (errors.name) { %><p class="field-error"><%= errors.name %></p><% } %>
+
+    <label>Email
+      <input name="email" type="email" value="<%= values.email %>" required autocomplete="email">
+    </label>
+    <% if (errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+
+    <label>Mot de passe <small>(8 caractères min.)</small>
+      <input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+    </label>
+    <% if (errors.password) { %><p class="field-error"><%= errors.password %></p><% } %>
+
+    <button>Créer mon compte</button>
+  </form>
+  <p>Déjà inscrit ? <a href="/login">Se connecter</a></p>
+</section>
+<%- include("partials/footer") %>

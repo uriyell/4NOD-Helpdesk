@@ -1,0 +1,7 @@
+<%- include("partials/header", { title: "Erreur" }) %>
+<section class="card narrow center">
+  <p class="error-code"><%= status %></p>
+  <p><%= message %></p>
+  <p><a href="/" data-back>← Retour</a> · <a href="/">Accueil</a></p>
+</section>
+<%- include("partials/footer", { scripts: ["/js/back.js"] }) %>

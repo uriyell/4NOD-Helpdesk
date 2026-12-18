@@ -1,0 +1,12 @@
+    </main>
+    <% if (user) { %>
+      <script src="/socket.io/socket.io.js"></script>
+      <script src="/js/live.js"></script>
+    <% } %>
+    <% if (locals.scripts) { %>
+      <% locals.scripts.forEach((src) => { %>
+        <script src="<%= src %>"></script>
+      <% }) %>
+    <% } %>
+  </body>
+</html>

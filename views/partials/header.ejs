@@ -1,0 +1,33 @@
+<% let pageTitle = "Hesias Helpdesk"; %>
+<% if (locals.title) { pageTitle = locals.title + " · Hesias Helpdesk"; } %>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/styles/style.css" />
+  </head>
+  <% if (user) { %>
+  <body data-user-id="<%= user.id %>" data-user-role="<%= user.role %>">
+  <% } else { %>
+  <body>
+  <% } %>
+    <header class="topbar">
+      <a href="/" class="logo">Hesias <span>Helpdesk</span></a>
+      <% if (user) { %>
+        <nav>
+          <a href="/tickets">Tickets</a>
+          <a href="/tickets/new">Nouveau ticket</a>
+          <% if (user.role === "ADMIN") { %>
+            <a href="/admin/users">Comptes</a>
+          <% } %>
+        </nav>
+        <form method="post" action="/logout" class="whoami">
+          <span><%= user.name %> <small class="role role-<%= user.role %>"><%= ROLE_LABELS[user.role] %></small></span>
+          <button class="ghost">Déconnexion</button>
+        </form>
+      <% } %>
+    </header>
+    <div id="toasts" aria-live="polite"></div>
+    <main>

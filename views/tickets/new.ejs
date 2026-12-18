@@ -1,0 +1,33 @@
+<%- include("../partials/header", { title: "Nouveau ticket" }) %>
+<section class="card">
+  <h1>Ouvrir un ticket</h1>
+  <form method="post" action="/tickets" class="stack">
+    <label>Titre
+      <input name="title" value="<%= values.title %>" required minlength="5" maxlength="120"
+             placeholder="Ex. : Le Wi-Fi de la salle Saint-Nectaire coupe">
+    </label>
+    <% if (errors.title) { %><p class="field-error"><%= errors.title %></p><% } %>
+
+    <label>Description
+      <textarea name="description" rows="7" required minlength="10" maxlength="5000"
+                placeholder="Que se passe-t-il ? Depuis quand ? Où ?"><%= values.description %></textarea>
+    </label>
+    <% if (errors.description) { %><p class="field-error"><%= errors.description %></p><% } %>
+
+    <label>Priorité
+      <select name="priority">
+        <% PRIORITIES.forEach((priority) => { %>
+          <% if (values.priority === priority) { %>
+            <option value="<%= priority %>" selected><%= PRIORITY_LABELS[priority] %></option>
+          <% } else { %>
+            <option value="<%= priority %>"><%= PRIORITY_LABELS[priority] %></option>
+          <% } %>
+        <% }) %>
+      </select>
+    </label>
+    <% if (errors.priority) { %><p class="field-error"><%= errors.priority %></p><% } %>
+
+    <button>Envoyer le ticket</button>
+  </form>
+</section>
+<%- include("../partials/footer") %>

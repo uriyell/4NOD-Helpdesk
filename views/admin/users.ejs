@@ -1,0 +1,75 @@
+<%- include("../partials/header", { title: "Comptes" }) %>
+<% const hasFilter = filters.q !== undefined || filters.role !== undefined; %>
+
+<h1>Les comptes</h1>
+
+<form method="get" action="/admin/users" class="filters">
+  <input type="search" name="q" value="<%= filters.q %>" placeholder="Nom ou email" maxlength="100">
+  <select name="role" aria-label="Rôle">
+    <option value="">Tous les rôles</option>
+    <% ROLES.forEach((role) => { %>
+      <% if (filters.role === role) { %>
+        <option value="<%= role %>" selected><%= ROLE_LABELS[role] %></option>
+      <% } else { %>
+        <option value="<%= role %>"><%= ROLE_LABELS[role] %></option>
+      <% } %>
+    <% }) %>
+  </select>
+  <button>Filtrer</button>
+  <% if (hasFilter) { %>
+    <a href="/admin/users">Réinitialiser</a>
+  <% } %>
+</form>
+
+<p class="muted"><%= total %> compte(s)</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Nom</th><th>Email</th><th>Tickets ouverts</th><th>Assignés</th><th>Inscrit le</th><th>Rôle</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% users.forEach((account) => { %>
+      <tr>
+        <td><%= account.name %></td>
+        <td><%= account.email %></td>
+        <td><%= account.ticketCount %></td>
+        <td><%= account.assignedCount %></td>
+        <td class="muted"><%= formatDate(account.createdAt) %></td>
+
+        <% if (account.id === user.id) { %>
+          <td><small class="role role-<%= account.role %>"><%= ROLE_LABELS[account.role] %></small></td>
+          <td class="muted">C'est vous</td>
+        <% } else { %>
+          <td>
+            <form method="post" action="/admin/users/<%= account.id %>/role" class="inline">
+              <select name="role" aria-label="Rôle de <%= account.name %>">
+                <% ROLES.forEach((role) => { %>
+                  <% if (account.role === role) { %>
+                    <option value="<%= role %>" selected><%= ROLE_LABELS[role] %></option>
+                  <% } else { %>
+                    <option value="<%= role %>"><%= ROLE_LABELS[role] %></option>
+                  <% } %>
+                <% }) %>
+              </select>
+              <button class="small secondary">Enregistrer</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" action="/admin/users/<%= account.id %>/delete"
+                  data-confirm="Supprimer le compte de <%= account.name %> ? Ses tickets et commentaires seront supprimés.">
+              <button class="small danger">Supprimer</button>
+            </form>
+          </td>
+        <% } %>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+
+<%- include("../partials/pagination", { base: "/admin/users", filters: filters, page: page, pages: pages }) %>
+
+<%- include("../partials/footer", { scripts: ["/js/confirm.js"] }) %>
